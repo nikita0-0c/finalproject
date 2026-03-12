@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>история расчетов</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            background: #2c2c2c;
+            color: white;
+            font-family: Arial;
+            padding: 20px;
+            margin: 0;
+        }
+        .main-block {
+            background: #3d3d3d;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+        h2 {
+            text-align: center;
+            color: gold;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        .history-list {
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        .history-item {
+            background: #4d4d4d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid gold;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .history-item small {
+            color: #aaa;
+            display: block;
+            margin-top: 8px;
+            font-size: 12px;
+        }
+        .empty-history {
+            text-align: center;
+            color: #aaa;
+            padding: 30px;
+            font-size: 16px;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: gold;
+            color: black;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: #ffd700;
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .nav-buttons a {
+            flex: 1;
+            text-decoration: none;
+        }
+        .km-btn {
+            background: #4d4d4d;
+            color: white;
+            border: 1px solid gold;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .km-btn:hover {
+            background: #5d5d5d;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+<div class="main-block">
+    <h2>📋 ИСТОРИЯ РАСЧЕТОВ</h2>
+
+    <div class="history-list" id="historyList">
+        <!-- Сюда будут загружаться записи -->
+        <div class="empty-history">Загрузка...</div>
+    </div>
+
+    <div class="nav-buttons">
+        <a href="index.html"><div class="km-btn">← На главную</div></a>
+        <div class="km-btn btn-danger" onclick="clearHistory()">🗑️ Очистить всё</div>
+    </div>
+</div>
+
+<script>
+// Загружаем историю при открытии страницы
+function loadHistory() {
+    let history = JSON.parse(localStorage.getItem('history')) || [];
+    let historyDiv = document.getElementById('historyList');
+
+    if (history.length === 0) {
+        historyDiv.innerHTML = '<div class="empty-history">История пока пуста</div>';
+        return;
+    }
+
+    let html = '';
+    history.forEach(item => {
+        // Проверяем, была ли поездка туда-обратно
+        let roundtripText = item.roundtrip === 'да' ? '🔄 Туда и обратно' : '';
+
+        html += `
+            <div class="history-item">
+                <strong>${item.km} км</strong> | Расход ${item.zhret} л/100км<br>
+                ${roundtripText ? roundtripText + '<br>' : ''}
+                ⛽ ${item.litry} л × ${item.cena} ₽ = <strong>${item.vsego} ₽</strong><br>
+                <small>${item.data}</small>
+            </div>
+        `;
+    });
+
+    historyDiv.innerHTML = html;
+}
+
+// Очищаем всю историю
+function clearHistory() {
+    if (confirm('Точно удалить всю историю?')) {
+        localStorage.removeItem('history');
+        loadHistory();
+    }
+}
+
+// Загружаем историю когда страница готова
+window.onload = loadHistory;
+</script>
+</body>
+</html>

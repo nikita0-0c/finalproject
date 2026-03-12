@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>мой калькулятор</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            background: #2c2c2c;
+            color: white;
+            font-family: Arial;
+            padding: 20px;
+            margin: 0;
+        }
+        .main-block {
+            background: #3d3d3d;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 400px;
+            margin: 0 auto;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+        h2 {
+            text-align: center;
+            color: gold;
+            margin: 0 0 25px;
+        }
+        .pole, .tip {
+            margin-bottom: 15px;
+        }
+        .pole p, .tip p {
+            margin-bottom: 5px;
+            color: #ddd;
+        }
+        .pole input, .tip select, .km-btn, .nav-knopka {
+            width: 100%;
+            padding: 12px;
+            background: #4d4d4d;
+            color: white;
+            border: 1px solid gold;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .pole input:focus, .tip select:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 5px gold;
+        }
+        .btn, .km-btn, .nav-knopka {
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: gold;
+            color: black;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn:hover, .km-btn:hover, .nav-knopka:hover {
+            background: #5d5d5d;
+            transform: translateY(-2px);
+        }
+        .btn:hover {
+            background: #ffd700;
+        }
+        .rezultat {
+            background: #4d4d4d;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            border-left: 4px solid gold;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .marshruty-knopki {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .km-btn, .nav-knopka {
+            text-align: center;
+        }
+        .navigaciya {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .clear-btn {
+            background: #ff6b6b;
+        }
+        .clear-btn:hover {
+            background: #ff5252;
+        }
+        .roundtrip-block {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .roundtrip-block input {
+            width: 20px;
+            height: 20px;
+            accent-color: gold;
+        }
+        .roundtrip-block label {
+            color: gold;
+        }
+    </style>
+</head>
+<body>
+<div class="main-block">
+    <h2>⛽ КАЛЬКУЛЯТОР РАССЧЕТА ТОПЛИВА</h2>
+
+    <div class="pole">
+        <p>📏 Сколько км:</p>
+        <input type="number" id="km" placeholder="500" step="0.1">
+    </div>
+
+    <!-- Кнопка туда и обратно -->
+    <div class="roundtrip-block">
+        <input type="checkbox" id="roundtrip">
+        <label for="roundtrip">🚗 Туда и обратно (расстояние ×2)</label>
+    </div>
+
+    <div class="pole">
+        <p>⛽ Расход (л/100км):</p>
+        <input type="number" id="zhret" placeholder="8.5" step="0.1">
+    </div>
+
+    <div class="tip">
+        <p>🔘 Чем заправляем (тип топлива):</p>
+        <select id="benzin">
+            <option value="63">АИ-92 (63 ₽)</option>
+            <option value="68" selected>АИ-95 (68 ₽)</option>
+            <option value="75">АИ-98 (75 ₽)</option>
+            <option value="70">(ДТ) (70 ₽)</option>
+            <option value="35">газ (метан) (30 ₽)</option>
+        </select>
+    </div>
+
+    <div class="pole">
+        <p>💰 Цена за литр:</p>
+        <input type="number" id="cena" placeholder="подставится" step="0.1">
+    </div>
+
+    <button class="btn" onclick="schitat()">Рассчитать</button>
+
+    <div class="rezultat" id="rez">Введи данные и нажми кнопку Рассчитать</div>
+
+    <div class="marshruty">
+        <p>📍 Быстрые маршруты:</p>
+        <div class="marshruty-knopki">
+            <div class="km-btn" onclick="podstavit(700)">Москва→Питер</div>
+            <div class="km-btn" onclick="podstavit(1600)">Москва→Сочи</div>
+            <div class="km-btn" onclick="podstavit(1500)">За месяц</div>
+            <div class="km-btn" onclick="podstavit(660)">Москва→Белгород</div>
+        </div>
+    </div>
+
+    <div class="navigaciya">
+        <div class="nav-knopka" onclick="window.location.href='history.html'">📋 История</div>
+        <div class="nav-knopka" onclick="ochistit()">🔄 Сброс</div>
+    </div>
+</div>
+
+<script>
+function schitat() {
+    let km = document.getElementById('km').value;
+    let zhret = document.getElementById('zhret').value;
+    let benzin = document.getElementById('benzin');
+    let cena = document.getElementById('cena').value || benzin.options[benzin.selectedIndex].value;
+    let roundtrip = document.getElementById('roundtrip').checked;
+
+    if (!km || !zhret || !cena) return alert('заполни все поля!');
+
+    [km, zhret, cena] = [km, zhret, cena].map(Number);
+
+    let originalKm = km;
+    if (roundtrip) km = km * 2;
+
+    let litry = (km * zhret) / 100;
+    let vsego = litry * cena;
+
+    let resultText = '';
+    if (roundtrip) {
+        resultText = `🔄 Туда и обратно (${originalKm} км ×2)<br>`;
+    }
+    resultText += `нужно литров: ${litry.toFixed(1)}<br>денег: ${Math.round(vsego)} руб<br>`;
+    resultText += `километр стоит: ${(vsego / km).toFixed(2)} руб`;
+
+    document.getElementById('rez').innerHTML = resultText;
+
+    let history = JSON.parse(localStorage.getItem('history')) || [];
+    history.unshift({
+        data: new Date().toLocaleString(),
+        km: originalKm,
+        zhret: zhret,
+        cena: cena,
+        roundtrip: roundtrip ? 'да' : 'нет',
+        litry: litry.toFixed(1),
+        vsego: Math.round(vsego)
+    });
+    if (history.length > 10) history.pop();
+    localStorage.setItem('history', JSON.stringify(history));
+}
+
+function podstavit(rasstoyanie) {
+    document.getElementById('km').value = rasstoyanie;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function ochistit() {
+    document.getElementById('km').value = '';
+    document.getElementById('zhret').value = '';
+    document.getElementById('cena').value = '';
+    document.getElementById('roundtrip').checked = false;
+    document.getElementById('rez').innerHTML = 'Введи данные и нажми кнопку';
+}
+
+document.getElementById('benzin').onchange = function() {
+    document.getElementById('cena').value = this.value;
+};
+</script>
+</body>
+</html>
